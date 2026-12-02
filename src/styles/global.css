@@ -36,10 +36,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .desktop-nav .nav-contact { padding: 8px 18px; min-height: 44px; border: 1px solid var(--button); }
 .desktop-nav .nav-contact:hover, .desktop-nav .nav-contact[aria-current] { border-color: var(--button-hover); }
 .book-announcement { background: var(--portrait-grey); border-bottom: 1px solid #29304714; }
-.book-announcement-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; min-height: 52px; padding-block: 8px; font-size: 14px; }
+.book-announcement-inner { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 18px; min-height: 94px; padding-block: 16px; font-size: 14px; }
 .book-announcement p { margin: 0; }
-.book-announcement-label { color: var(--muted); margin-right: 12px; }
-.book-announcement-cta { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; min-height: 36px; }
+.book-announcement-cover { width: 48px; height: 62px; object-fit: cover; box-shadow: 2px 3px 7px #29304725; }
+.book-announcement-copy { display: grid; gap: 4px; }
+.book-announcement-title { font-family: var(--heading-font); font-size: 23px; line-height: 1.2; }
+.book-announcement-description { font-size: 13px; color: var(--muted); }
+.book-announcement-actions { display: flex; align-items: center; gap: 22px; }
+.book-announcement-actions .button { gap: 8px; white-space: nowrap; }
+.book-announcement-cta { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
 .mobile-menu { display: none; }
 .breadcrumbs { padding-top: 28px; }
 .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 8px 12px; list-style: none; padding: 0; margin: 0; }
