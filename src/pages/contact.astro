@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import { turnstileSitekey } from '../data/contact-settings.json';
+if (import.meta.env.PROD && turnstileSitekey === 'PENDING') throw new Error('Configure the contact Turnstile sitekey before publishing.');
 ---
 <Base title="Get in touch">
   <header class="page-heading"><h1>Get in touch</h1></header>
@@ -8,34 +10,79 @@ import Base from '../layouts/Base.astro';
     <div>
       <p id="form-introduction">Or fill in the form below:</p>
       <form id="enquiry-form" action="/api/contact" method="post">
+        <fieldset class="contact-fields" aria-label="Your enquiry">
         <fieldset><legend>Name <span>(required)</span></legend><div class="form-row"><label>First Name<input name="firstName" autocomplete="given-name" required maxlength="100" /></label><label>Last Name<input name="lastName" autocomplete="family-name" required maxlength="100" /></label></div></fieldset>
         <label>Email Address <span>(required)</span><input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
         <label>Subject <span>(required)</span><input name="subject" required maxlength="200" /></label>
         <label>Message <span>(required)</span><textarea name="message" rows="6" required maxlength="5000"></textarea></label>
         <div class="honeypot" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <div class="cf-turnstile" data-sitekey={turnstileSitekey} data-action="contact" data-theme="light" data-size="flexible"></div>
+        <noscript><p class="form-note">Please enable JavaScript to use the form, or email Anna using the link above.</p></noscript>
         <button class="button" type="submit">Submit</button>
+        </fieldset>
+        <div class="form-sending" hidden role="status" aria-live="polite" tabindex="-1">
+          <span class="form-spinner" aria-hidden="true"></span>
+          <p>Sending your message…</p>
+        </div>
       </form>
       <p id="form-status" role="status" aria-live="polite" tabindex="-1"></p>
     </div>
   </section>
 </Base>
+<script is:inline>
+  (() => {
+    const widget = document.querySelector('.cf-turnstile');
+    if (widget && widget.clientWidth < 300) widget.setAttribute('data-size', 'compact');
+  })();
+</script>
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+  #enquiry-form { position: relative; }
+  #enquiry-form[hidden], .form-sending[hidden] { display: none; }
+  #enquiry-form .contact-fields { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .contact-fields:disabled { opacity: .3; }
+  .form-sending { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgb(255 255 255 / 78%); backdrop-filter: blur(2px); color: var(--button); text-align: center; padding: 24px; border-radius: 8px; }
+  .form-sending p { margin: 0; font-size: 16px; }
+  .form-spinner { width: 30px; height: 30px; border: 2px solid rgb(71 91 96 / 20%); border-top-color: var(--button); border-radius: 50%; animation: form-spin .85s linear infinite; }
+  .form-sending:focus { outline: none; }
+  @keyframes form-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .form-spinner { animation: none; } }
+  @media (max-width: 390px) { :global(.contact-section > div:last-child) { padding: 12px; } }
+</style>
 <script>
   const form = document.querySelector<HTMLFormElement>('#enquiry-form');
+  let submitting = false;
   form?.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!form.reportValidity()) return;
+    if (submitting || !form.reportValidity()) return;
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const fields = form.querySelector<HTMLFieldSetElement>('.contact-fields');
+    const overlay = form.querySelector<HTMLElement>('.form-sending');
     const status = document.querySelector<HTMLElement>('#form-status');
-    if (!button || !status) return;
-    button.disabled = true;
+    if (!button || !fields || !overlay || !status) return;
+    const data = new FormData(form);
+    if (!data.get('cf-turnstile-response')) {
+      status.textContent = 'Please complete the spam protection check and try again.';
+      status.focus();
+      return;
+    }
+    submitting = true;
+    fields.disabled = true;
+    fields.inert = true;
+    overlay.hidden = false;
+    overlay.focus({ preventScroll: true });
+    overlay.scrollIntoView({ block: 'center' });
     form.setAttribute('aria-busy', 'true');
     status.textContent = '';
     try {
       const response = await fetch(form.action, {
-        method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }
+        method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30000)
       });
       const result = await response.json();
-      if (!response.ok || result.ok !== true) throw new Error('Submission failed');
+      if (!response.ok || result.ok !== true) {
+        status.textContent = typeof result.message === 'string' ? result.message : 'Unable to submit form. Please try again later.';
+        throw new Error('Submission failed');
+      }
       status.textContent = 'Thank you for message, I will be in touch shortly.';
       form.reset();
       form.hidden = true;
@@ -44,9 +91,15 @@ import Base from '../layouts/Base.astro';
       status.focus();
       document.dispatchEvent(new Event('helloart:enquiry-success'));
     } catch {
-      status.textContent = 'Unable to submit form. Please try again later.';
+      if (!status.textContent) status.textContent = 'Unable to submit form. Please try again later.';
+      const turnstile = (window as Window & { turnstile?: { reset: () => void } }).turnstile;
+      turnstile?.reset();
+      status.focus();
     } finally {
-      button.disabled = false;
+      submitting = false;
+      fields.disabled = false;
+      fields.inert = false;
+      overlay.hidden = true;
       form.removeAttribute('aria-busy');
     }
   });
