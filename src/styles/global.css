@@ -55,10 +55,16 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .content-width { width: min(1120px, 88%); margin-inline: auto; }
 .button, .offer-section a[href='/contact'], .sessions a[href='/contact'] { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 22px; background: var(--button); border: 1px solid var(--button); color: #fff; text-decoration-line: none; font-size: 15px; cursor: pointer; border-radius: 999px; }
 .button:hover, .offer-section a[href='/contact']:hover, .sessions a[href='/contact']:hover, .session-pricing a[href='/contact']:hover, .about-details a[href='/contact']:hover { background: var(--button-hover); }
-.hero { position: relative; overflow: hidden; background: #91b1b5; height: min(620px, calc(100svh - 88px)); min-height: 400px; }
-.hero picture { display: block; width: 100%; height: 100%; }
-.hero img { width: 100%; height: 100%; object-fit: cover; }
-.hero-scroll { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: grid; place-items: center; min-height: 44px; width: 44px; text-decoration-line: none; color: #fff; font-size: 30px; }
+.hero { position: relative; overflow: hidden; isolation: isolate; background: #bcdff3; height: clamp(360px, calc(100svh - 182px), 680px); }
+.hero-background, .hero-poster, .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-background { z-index: -1; }
+.hero-poster, .hero-video { object-fit: cover; object-position: center; }
+.hero-video { opacity: 0; }
+.hero[data-video-state='playing'] .hero-video, .hero[data-video-state='paused'] .hero-video { opacity: 1; }
+.hero .hero-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(52%, 880px); height: auto; filter: drop-shadow(0 1px 6px #3123531a); }
+.hero-motion { position: absolute; right: 6%; bottom: 18px; min-height: 44px; padding: 6px 16px; border: 1px solid #ffffff99; border-radius: 999px; background: #475b60e6; color: #fff; font-size: 13px; cursor: pointer; }
+.hero-motion:hover { background: var(--button); }
+.hero-scroll { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: grid; place-items: center; min-height: 44px; width: 44px; text-decoration-line: none; color: #fff; font-size: 30px; text-shadow: 0 1px 5px #29304755; }
 .intro-copy { display: block; max-width: 860px; margin: auto; }
 .intro-section.section { padding-bottom: 40px; }
 .support-section.section { padding-top: 40px; }
@@ -260,6 +266,8 @@ form .button { align-self: flex-start; }
   .wordmark { font-size: 25px; }
   .desktop-nav { display: none; }
   .book-announcement { display: none; }
+  .hero { height: clamp(340px, 70svh, 640px); }
+  .hero .hero-logo { width: min(72%, 660px); }
   .mobile-menu { display: block; width: 48px; }
   .mobile-menu summary { display: grid; place-items: center; width: 48px; min-height: 48px; cursor: pointer; list-style: none; }
   .mobile-menu summary::-webkit-details-marker { display: none; }
@@ -287,10 +295,7 @@ form .button { align-self: flex-start; }
   .site-header { min-height: 80px; padding: 12px 6%; }
   .wordmark { font-size: 23px; letter-spacing: .04em; }
   .mobile-menu nav { top: 79px; }
-  .hero { height: auto; min-height: 0; }
-  .hero picture, .hero img { height: auto; }
-  .hero img { object-fit: contain; }
-  .hero-scroll { bottom: 0; font-size: 23px; }
+  .hero-scroll { font-size: 23px; }
   .section { padding: 48px 6%; }
   .intro-section.section { padding-bottom: 24px; }
   .support-section.section { padding-top: 24px; }
@@ -361,7 +366,15 @@ form .button { align-self: flex-start; }
   .form-row { grid-template-columns: 1fr; }
   .prose { font-size: 16px; }
 }
+@media (max-width: 600px) {
+  .hero { height: clamp(360px, 65svh, 560px); }
+  .hero .hero-logo { width: 86%; max-width: 440px; }
+}
+@media (max-width: 900px) and (max-height: 500px) {
+  .hero { height: max(280px, calc(100svh - 88px)); }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .hero .hero-video { display: none; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

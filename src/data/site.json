@@ -1,6 +1,9 @@
 {
-  "hero": "/images/d6aa88886804.gif",
-  "poster": "/images/hero-poster.webp",
+  "hero": "/videos/hero-gradient-desktop-v1.mp4",
+  "heroMobile": "/videos/hero-gradient-mobile-v1.mp4",
+  "heroBackdrop": "/images/hero-gradient-poster-v1.webp",
+  "heroLogo": "/images/hero-logo-white-v1.webp",
+  "poster": "/images/hero-gradient-share-v1.jpg",
   "portrait": "/images/b372a13f7dc2.jpg",
   "social": [
     {
