@@ -9,7 +9,10 @@ const portraitSize = await imageSize(site.portrait);
   <section class="hero" id="intro" aria-labelledby="hero-title" data-hero-motion data-motion-state="still">
     <h1 class="visually-hidden" id="hero-title">Anna Worthington Art Therapy</h1>
     <div class="hero-background" id="hero-background" aria-hidden="true"></div>
-    <img class="hero-logo" src={site.heroLogo} alt="" width="698" height="207" fetchpriority="high" />
+    <div class="hero-brand" aria-hidden="true">
+      <img class="hero-star" src={site.heroStar} alt="" width="69" height="70" fetchpriority="high" />
+      <img class="hero-logo" src={site.heroLogo} alt="" width="698" height="207" fetchpriority="high" />
+    </div>
     <button class="hero-motion" type="button" data-hero-toggle aria-controls="hero-background" hidden>Pause animation</button>
     <a class="hero-scroll" href="#what-is-art-therapy" aria-label="Scroll to What is art therapy?"><span aria-hidden="true">↓</span></a>
   </section>
