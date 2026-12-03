@@ -6,14 +6,11 @@ import { imageSize } from '../lib/image-size.mjs';
 const portraitSize = await imageSize(site.portrait);
 ---
 <Base>
-  <section class="hero" id="intro" aria-labelledby="hero-title" data-hero-video data-video-state="still">
+  <section class="hero" id="intro" aria-labelledby="hero-title" data-hero-motion data-motion-state="still">
     <h1 class="visually-hidden" id="hero-title">Anna Worthington Art Therapy</h1>
-    <div class="hero-background" aria-hidden="true">
-      <img class="hero-poster" src={site.heroBackdrop} alt="" width="852" height="480" fetchpriority="high" />
-      <video class="hero-video" id="hero-background-video" data-desktop-src={site.hero} data-mobile-src={site.heroMobile} poster={site.heroBackdrop} width="852" height="480" autoplay muted loop playsinline preload="none" tabindex="-1"></video>
-    </div>
+    <div class="hero-background" id="hero-background" aria-hidden="true"></div>
     <img class="hero-logo" src={site.heroLogo} alt="" width="698" height="207" fetchpriority="high" />
-    <button class="hero-motion" type="button" data-hero-toggle aria-controls="hero-background-video" hidden>Pause video</button>
+    <button class="hero-motion" type="button" data-hero-toggle aria-controls="hero-background" hidden>Pause animation</button>
     <a class="hero-scroll" href="#what-is-art-therapy" aria-label="Scroll to What is art therapy?"><span aria-hidden="true">↓</span></a>
   </section>
   <section class="intro-section section" id="what-is-art-therapy"><div class="prose intro-copy" set:html={linkedHeading(site.definition, '/new-page')} /></section>
@@ -23,6 +20,6 @@ const portraitSize = await imageSize(site.portrait);
   <section class="social-section section" id="social"><h2>Art therapy on social</h2><div class="social-grid">{site.social.map((item,index)=><a href={item.url} aria-label={`View artwork ${index+1} on Instagram`}><img src={item.image} alt={item.alt} loading="lazy" decoding="async" width="640" height="640" /></a>)}</div><a class="button" href="/contact">Get in touch</a></section>
 </Base>
 <script>
-  import { initHeroVideo } from '../lib/hero-video.mjs';
-  initHeroVideo({ window, document });
+  import { initHeroMotion } from '../lib/hero-motion.mjs';
+  initHeroMotion({ window, document });
 </script>
