@@ -55,11 +55,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .content-width { width: min(1120px, 88%); margin-inline: auto; }
 .button, .offer-section a[href='/contact'], .sessions a[href='/contact'] { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 22px; background: var(--button); border: 1px solid var(--button); color: #fff; text-decoration-line: none; font-size: 15px; cursor: pointer; border-radius: 999px; }
 .button:hover, .offer-section a[href='/contact']:hover, .sessions a[href='/contact']:hover, .session-pricing a[href='/contact']:hover, .about-details a[href='/contact']:hover { background: var(--button-hover); }
-.hero { position: relative; overflow: hidden; isolation: isolate; background: #a098ed; height: clamp(360px, calc(100svh - 182px), 680px); }
-.hero-background { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(90deg, #efd5ff 0%, #515ada 100%); }
+.hero { position: relative; overflow: hidden; isolation: isolate; background: #044f73; height: clamp(360px, calc(100svh - 182px), 680px); }
+.hero-background { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(90deg, #098e90 0%, #086e8f 55%, #044f73 100%); }
 .hero-background::before, .hero-background::after { content: ''; position: absolute; inset: -30%; pointer-events: none; animation-play-state: paused; }
-.hero-background::before { background: radial-gradient(ellipse at 22% 65%, #efd5ffcc 0%, #efd5ff00 58%), radial-gradient(ellipse at 72% 35%, #515ada99 0%, #515ada00 62%); animation: hero-flow 18s ease-in-out infinite alternate paused; }
-.hero-background::after { background: radial-gradient(ellipse at 55% 85%, #efd5ff77 0%, #efd5ff00 58%), radial-gradient(ellipse at 28% 10%, #515ada66 0%, #515ada00 58%); animation: hero-glow 24s ease-in-out infinite alternate paused; }
+.hero-background::before { background: radial-gradient(ellipse at 22% 65%, #0bceae99 0%, #0bceae00 58%), radial-gradient(ellipse at 72% 35%, #05538b99 0%, #05538b00 62%); animation: hero-flow 18s ease-in-out infinite alternate paused; }
+.hero-background::after { background: radial-gradient(ellipse at 55% 85%, #0bceae66 0%, #0bceae00 58%), radial-gradient(ellipse at 28% 10%, #044f7366 0%, #044f7300 58%); animation: hero-glow 24s ease-in-out infinite alternate paused; }
 .hero[data-motion-state='playing'] .hero-background::before, .hero[data-motion-state='playing'] .hero-background::after { animation-play-state: running; }
 @keyframes hero-flow { from { transform: translate3d(-8%, 6%, 0) scale(1); } to { transform: translate3d(12%, -8%, 0) scale(1.08); } }
 @keyframes hero-glow { from { transform: translate3d(8%, -5%, 0) scale(1.1); } to { transform: translate3d(-10%, 8%, 0) scale(1); } }
