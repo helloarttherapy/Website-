@@ -43,6 +43,16 @@ Cloudflare's current free managed-certificate controls do not expose a P-384/RSA
 
 At the next renewal, recheck both the server key and chain. Universal SSL's issuing CA is chosen by Cloudflare and can change without notice, so today's clean chain is not a permanent CA pin. The March 2027 Chrome policy concerns P-256 **CA** keys; migrating the server key remains recommended separately.
 
+### Follow-up server-key check
+
+A further exact API scan at `2026-12-06T22:10:19Z` still returns **100/100**, `X25519MLKEM768`, no P-256 CA keys, and the same P-256 server-key advisory. Saved as `output/security/quantum-scan-server-key-recheck-2026-12-07.json`.
+
+Anna's live dashboard still shows the Free plan, the active Universal certificate and backup, with custom uploads disabled. Cloudflare's published availability table confirms that custom certificate uploads require Business or Enterprise; Pro does not include them. Cloudflare's advanced-certificate order options do not establish a supported P-384/RSA-3072 key-size choice, so do not buy ACM merely to attempt to remove this advisory.
+
+The reviewed Cloudflare route is to upgrade to Business and install an independently issued Let's Encrypt P-384 certificate covering www and apex, keeping Universal SSL as fallback. Custom certificate issuance, renewal and upload must be automated and monitored separately; Cloudflare does not renew uploaded certificates for the customer. Verify the actual key, chain, TLS 1.3 hybrid exchange and both hostnames after deployment.
+
+The dashboard quoted Business at **US$250/month**, or **US$200/month billed annually (US$2,400 upfront)**, before any applicable tax. Pricing screenshot: `output/security/cloudflare-custom-certificate-plan-cost-2026-12-07.png`. This adds a recurring charge and requires explicit user approval; no upgrade, purchase, certificate issuance or TLS change was made during this follow-up. Recommendation: retain the current free setup unless the user decides the server-key requirement justifies that cost. The paid-route decision was requested from the user.
+
 ## Scope of readiness
 
 Hybrid post-quantum key exchange is already negotiated by compatible clients. Classical P-384/RSA certificates are not post-quantum authentication; Cloudflare's visitor-facing post-quantum signature rollout is provider-managed. A scanner score is not a claim of complete end-to-end post-quantum authentication.
@@ -71,6 +81,8 @@ The scanner caches results for five minutes; compare `scannedAt` before interpre
 - [Cloudflare Workers Custom Domain certificates](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
 - [Cloudflare certificate priority](https://developers.cloudflare.com/ssl/reference/certificate-and-hostname-priority/)
 - [Cloudflare Universal SSL limitations](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/)
+- [Cloudflare custom certificate availability and renewal responsibilities](https://developers.cloudflare.com/ssl/edge-certificates/custom-certificates/)
+- [Cloudflare custom certificate upload requirements](https://developers.cloudflare.com/ssl/edge-certificates/custom-certificates/uploading/)
 - [Chrome's 3 December 2026 announcement](https://blog.google/security/keeping-https-connections-safe-in-chrome/)
 - [Let's Encrypt algorithm recommendations](https://letsencrypt.org/2026/12/03/crypto-algorithms.html)
 - [Cloudflare PQC status](https://developers.cloudflare.com/ssl/post-quantum-cryptography/)
