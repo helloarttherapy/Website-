@@ -51,7 +51,7 @@ Anna's live dashboard still shows the Free plan, the active Universal certificat
 
 The reviewed Cloudflare route is to upgrade to Business and install an independently issued Let's Encrypt P-384 certificate covering www and apex, keeping Universal SSL as fallback. Custom certificate issuance, renewal and upload must be automated and monitored separately; Cloudflare does not renew uploaded certificates for the customer. Verify the actual key, chain, TLS 1.3 hybrid exchange and both hostnames after deployment.
 
-The dashboard quoted Business at **US$250/month**, or **US$200/month billed annually (US$2,400 upfront)**, before any applicable tax. Pricing screenshot: `output/security/cloudflare-custom-certificate-plan-cost-2026-12-07.png`. This adds a recurring charge and requires explicit user approval; no upgrade, purchase, certificate issuance or TLS change was made during this follow-up. Recommendation: retain the current free setup unless the user decides the server-key requirement justifies that cost. The paid-route decision was requested from the user.
+The dashboard quoted Business at **US$250/month**, or **US$200/month billed annually (US$2,400 upfront)**, before any applicable tax. Pricing screenshot: `output/security/cloudflare-custom-certificate-plan-cost-2026-12-07.png`. No upgrade, purchase, certificate issuance or TLS change was made during this follow-up. The user explicitly chose **"Keep the free setup for now"** on 7 December 2026. Retain the existing free managed certificates; the P-256 server-key advisory remains acknowledged. No paid migration is authorized by this decision.
 
 ## Scope of readiness
 
