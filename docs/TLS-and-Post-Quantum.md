@@ -11,27 +11,43 @@ Cloudflare terminates visitor HTTPS for `www.annaworthingtonarttherapy.com` and 
 - Changed Cloudflare SSL/TLS → Edge Certificates → Minimum TLS Version from **TLS 1.0 (default)** to **TLS 1.2**. This applies to the zone's proxied hostnames.
 - Kept TLS 1.3 and Always Use HTTPS enabled.
 - Independently tested both www and apex: TLS 1.0 and 1.1 receive the server's `protocol_version` alert (70); TLS 1.2 and 1.3 complete with trusted certificates.
-- Confirmed the production homepage still returns HTTP 200 from Cloudflare.
-- Re-ran the requested public scanner after its five-minute cache expired: **70 → 80 / 100**. At `2026-12-06T21:03:18Z` it reported TLS 1.0/1.1 refused and browser-style TLS 1.3 using `X25519MLKEM768`.
+- Confirmed the production www homepage returns HTTP 200 from Cloudflare; the apex returns its expected HTTP 301 to HTTPS www.
+- After the user's explicit approval, deleted the two generated Google Trust Services Advanced certificate packs that took precedence over Universal SSL. Kept the active Let's Encrypt Universal certificate and backup enabled.
+- Re-ran the exact requested public scanner: **70 → 80 → 100 / 100**. The final API scan at `2026-12-06T21:10:19Z` (7 December in Melbourne) reported TLS 1.0/1.1 refused, browser-style TLS 1.3 using `X25519MLKEM768`, and no P-256 CA keys.
 
-## Certificate findings: awaiting approval
+## Certificate chain: fixed
 
-The live certificate is still a Google Trust Services certificate with a P-256 server key and P-256 `WE1` intermediate; its root, GTS Root R4, uses P-384. This has not yet been replaced.
+Cloudflare now serves the existing Let's Encrypt certificate on both www and apex. The P-256 `WE1` CA is no longer in either observed chain. The scanner observes:
 
-The dashboard already contains an **Active Universal SSL certificate issued by Let's Encrypt**, valid until 8 January 2027 and covering the apex plus `*.annaworthingtonarttherapy.com` (including www). Let's Encrypt's ECDSA CA roots and intermediates use P-384. The dashboard labels its certificate `ECDSA SHA384`; that label alone does not establish the server public-key curve. Inspect the public key after this certificate is served.
+| Role | Certificate | Public key |
+| --- | --- | --- |
+| Server | annaworthingtonarttherapy.com | ECDSA P-256 |
+| Intermediate | Let's Encrypt YE1 | ECDSA P-384 |
+| Intermediate | Root YE | ECDSA P-384 |
+| Root | ISRG Root X2 | ECDSA P-384 |
 
-Two generated Google Trust Services Advanced packs currently take precedence:
+Independent Node/OpenSSL validation also builds a trusted cross-sign path to RSA-4096 ISRG Root X1. Neither observed path has a P-256 CA key. Both TLS 1.2 and TLS 1.3 handshakes validate successfully on both addresses.
+
+The Universal certificate covers the apex plus `*.annaworthingtonarttherapy.com` (including www) and expires on **8 January 2027**, with renewal managed by Cloudflare. The removed Advanced packs covered:
 
 1. `*.annaworthingtonarttherapy.com, annaworthingtonarttherapy.com`
 2. `*.www.annaworthingtonarttherapy.com, annaworthingtonarttherapy.com, www.annaworthingtonarttherapy.com`
 
-Proposed no-cost switch: keep the active Let's Encrypt Universal certificate and backup enabled; after the user's explicit deletion confirmation, remove only the two older Advanced packs, then verify both hostnames' chain, leaf key, HTTPS response and hybrid key exchange. Cloudflare removes deleted packs immediately, which is why confirmation was requested. Do not delete a fallback certificate or disable Universal SSL.
+Cloudflare confirmed each deletion. After a dashboard refresh, only the Active Universal certificate and Backup Issued certificate remained; both Advanced packs were gone. The Worker Custom Domains and DNS records were not changed. Do not delete a fallback certificate or disable Universal SSL.
 
-The replacement's server key remains unverified until it is served. Cloudflare's free managed-certificate controls do not expose a P-384/RSA-3072 selector. Do not claim that the server-key finding is resolved without measuring it. Universal SSL's issuing CA is chosen by Cloudflare and can change at renewal; the served chain should be rechecked after renewal. No paid add-on or plan change has been purchased.
+## Server key: provider limitation remains
+
+The replacement's **server public key remains ECDSA P-256**; its certificate signature changed from ECDSA-SHA256 to ECDSA-SHA384. The SHA384 signature does not make the server key P-384. The scanner still reports this as an unscored advisory, and it is not fixed by the CA-chain switch.
+
+Cloudflare's current free managed-certificate controls do not expose a P-384/RSA-3072 selector. Moving this key requires a supported Cloudflare key-selection option or a custom certificate on a plan that supports uploads. Do not claim a paid upgrade alone guarantees the requested key size; confirm the available options first. No paid add-on or plan change was purchased.
+
+At the next renewal, recheck both the server key and chain. Universal SSL's issuing CA is chosen by Cloudflare and can change without notice, so today's clean chain is not a permanent CA pin. The March 2027 Chrome policy concerns P-256 **CA** keys; migrating the server key remains recommended separately.
 
 ## Scope of readiness
 
 Hybrid post-quantum key exchange is already negotiated by compatible clients. Classical P-384/RSA certificates are not post-quantum authentication; Cloudflare's visitor-facing post-quantum signature rollout is provider-managed. A scanner score is not a claim of complete end-to-end post-quantum authentication.
+
+The browser report also identifies `static.cloudflareinsights.com`, a Cloudflare-operated analytics script host, as negotiating hybrid key exchange while still serving a WE1 chain. Its certificate is controlled by Cloudflare, not this zone; analytics was left enabled. The report's auxiliary certificate-discovery section initially retained older WE1 results for the site's own names, whereas the fresh primary scan and independent tests of both names showed Let's Encrypt.
 
 ## Verification and evidence
 
@@ -39,7 +55,15 @@ Hybrid post-quantum key exchange is already negotiated by compatible clients. Cl
 curl "https://isitquantumready.com/api/scan?domain=www.annaworthingtonarttherapy.com"
 ```
 
-The scanner caches results for five minutes; compare `scannedAt` before interpreting a retest. Independent protocol probes and screenshots are saved locally in `output/security/`; they contain public certificate metadata, not private keys or tokens.
+The scanner caches results for five minutes; compare `scannedAt` before interpreting a retest. Evidence saved locally in `output/security/` contains public certificate metadata, not private keys or tokens:
+
+- `quantum-scan-before-2026-12-07.json`: original 70/100 report.
+- `quantum-scan-after-tls-2026-12-07.json`: 80/100 after minimum TLS change.
+- `quantum-scan-after-certificate-switch-2026-12-07.json`: final 100/100 API report.
+- `tls-probes-after-certificate-switch-2026-12-07.json`: both addresses, all four protocol versions, and validated chain key details.
+- `quantum-readiness-100-2026-12-07.png`: final browser report, including the remaining server-key advisory.
+- `cloudflare-minimum-tls-1-2-2026-12-07.png` and `cloudflare-existing-letsencrypt-2026-12-07.png`: Cloudflare settings and replacement certificate proof.
+- `cloudflare-certificate-switch-complete-2026-12-07.png`: final inventory with Universal SSL and backup retained, both Advanced packs removed.
 
 ## Sources
 
